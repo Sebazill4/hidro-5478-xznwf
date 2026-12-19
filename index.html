@@ -92,6 +92,19 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink);margin:0;background:light-dark(#fbfbfc,#16181b)}
 .chk input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--gold)}
 .chk:has(input:checked){background:var(--salsoft);border-color:var(--sal);font-weight:600}
+.tin td{padding:5px 4px;vertical-align:middle}.tin th{padding:6px 4px}
+.tin input,.tin select{min-height:40px;padding:6px 8px;font-size:15px}
+.tin input.tl{width:52px;text-align:center;font-weight:600}
+.tin .nb{font-weight:600;text-align:center;width:34px}
+.tin .ac,.tin .te{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute);font-size:14px}
+#tr-tbar input{width:96px}#tr-tbar select{width:112px}#tr-tcab input{width:110px}
+#tr-tsens{min-width:430px}#tr-tsens input[data-k=prof]{width:90px}
+@media(max-width:600px){#v-tre .card{padding:16px 12px}#tr-tbar th:nth-child(5),#tr-tbar td.te{display:none}#tr-tbar input{width:82px}#tr-tbar select{width:100px}#v-tre .bar .hint{display:none}#v-tre .bar{padding:8px 0}}
+button.x{min-width:36px;padding:4px 8px;color:var(--mute)}
+.mk{font-size:18px;font-variant-numeric:tabular-nums}
+td.ok,p.ok{color:light-dark(#2f7d3a,#7cc489);font-weight:500}td.av{color:var(--warn);font-size:13px}td.er{color:light-dark(#b3261e,#ff8a80);font-weight:500;font-size:13px}
+.cierre{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--goldsoft);border-left:4px solid var(--gold)}
+.cierre:empty{display:none}.cierre p{margin:4px 0;font-size:14px}.cierre p.dest{font-weight:600;font-size:15px}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.logo img{height:46px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
@@ -106,6 +119,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 </div></header>
 <div class="navw"><nav>
 <button data-v="rd" class="on">Informe diario PDF</button>
+<button data-v="tre">Marcaje tremie</button>
 <button data-v="cat">Catálogo de pozos</button>
 <button data-v="hist">Historial</button>
 <button data-v="next">Próximas herramientas</button>
@@ -148,6 +162,83 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 <button class="b nf" id="add">+ Agregar sondaje</button>
 <button class="b nf" id="guardar">Guardar en historial</button>
 <span class="hint" id="nombre"></span>
+</div>
+</section>
+
+<section class="view" id="v-tre">
+<div class="grid2">
+<div>
+<div class="card">
+<div class="step"><i>1</i><h2>Datos del pozo</h2></div>
+<div class="row">
+<div><label for="tr-pozo">Pozo / sondaje</label><input id="tr-pozo" list="tr-pozos" placeholder="SPD6325 (DDH-DQ-03)"><datalist id="tr-pozos"></datalist></div>
+<div><label for="tr-sonda">Sonda</label><input id="tr-sonda" placeholder="LF-160-218"></div>
+<div><label for="tr-fecha">Fecha</label><input type="date" id="tr-fecha"></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div><label for="tr-fondo">Fondo del pozo (m, MD)</label><input id="tr-fondo" inputmode="decimal" placeholder="60,00"></div>
+<div><label for="tr-muerto">Muerto (m)</label><input id="tr-muerto" inputmode="decimal" placeholder="0,90"></div>
+<div><label for="tr-contra">Contra (m)</label><input id="tr-contra" inputmode="decimal" placeholder="0,60"></div>
+</div>
+<p class="hint">Profundidades a lo largo del sondaje (MD) desde la superficie del terreno, no verticales. Muerto y contra: confirmarlos con BLY ese día.</p>
+</div>
+
+<div class="card" style="margin-top:18px">
+<div class="step"><i>2</i><h2>Sensores (propuesta)</h2></div>
+<div class="scroll"><table class="tin" id="tr-tsens"><thead><tr><th>Sensor</th><th>Prof. instalación (m)</th><th>N° serie</th><th>Modelo / MPa</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:10px"><button class="b s nf" id="tr-addsens">+ Sensor</button></div>
+<p class="hint">A es el más somero. Canal del datalogger 1, 2, 3… = sensor A, B, C…</p>
+</div>
+
+<div class="card" style="margin-top:18px">
+<div class="step"><i>3</i><h2>Barras tremie medidas</h2></div>
+<p class="hint" style="margin:0 0 10px">Barra N° 1 = la más profunda (corte 45° en el hilo macho). Largo real medido <b>sin el hilo macho</b>, nunca el nominal.</p>
+<div class="scroll"><table class="tin" id="tr-tbar"><thead><tr><th>N°</th><th>Tipo</th><th>Largo real (m)</th><th>Acumulado</th><th>Techo (m)</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row" style="margin-top:12px">
+<div style="flex:0 1 90px"><label for="tr-n">Cantidad</label><input id="tr-n" inputmode="numeric" value="1"></div>
+<div style="flex:0 1 120px"><label for="tr-l">Largo (m)</label><input id="tr-l" inputmode="decimal" placeholder="4,000"></div>
+<div style="flex:0 1 130px"><label for="tr-t">Tipo</label><select id="tr-t"><option value="C">Ciega</option><option value="R">Ranurada</option></select></div>
+<button class="b nf" id="tr-addbar">+ Agregar barras</button>
+</div>
+<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Pegar largos desde Excel o WhatsApp</summary>
+<textarea id="tr-paste" style="min-height:120px;margin-top:8px;font-size:14px" placeholder="Una barra por línea, de la más profunda a la más somera. Ej:&#10;4,005 R&#10;3,995 R&#10;3,997 C"></textarea>
+<div class="row" style="margin-top:8px"><button class="b s nf" id="tr-pastebtn">Reemplazar barras con lo pegado</button></div>
+<p class="hint">R o "ranurada" marca la barra como ranurada; si no se indica queda ciega.</p>
+</details>
+</div>
+</div>
+
+<div>
+<div class="card">
+<div class="step"><i>4</i><h2>Marcas en las barras</h2></div>
+<p class="kpi" id="tr-res"></p>
+<div class="scroll"><table class="stack" id="tr-tmar"><thead><tr><th>Sensor</th><th>Prof. (m)</th><th>Desde fondo (m)</th><th>Barra N°</th><th>Marca desde hilo macho (m)</th><th>Estado</th></tr></thead><tbody></tbody></table></div>
+<div class="cierre" id="tr-cierre"></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<div class="step"><i>5</i><h2>Control al terminar de bajar</h2></div>
+<div class="row">
+<div><label for="tr-desf">Desfase de la marca del muerto (m)</label><input id="tr-desf" inputmode="decimal" placeholder="0,00"></div>
+</div>
+<p class="hint">Positivo si la marca queda <b>sobre</b> el muerto (la sarta no bajó todo), negativo si queda bajo. Más de 5 cm: avisar al líder de turno [GUÍA I-SPC-002].</p>
+<div id="tr-ctrl"></div>
+<details style="margin-top:12px"><summary class="hint" style="cursor:pointer">Control por metraje del cable (opcional)</summary>
+<p class="hint">Metraje impreso en la rejilla del sensor y metraje que queda en la marca del muerto. Prof. por cable = diferencia − muerto.</p>
+<div class="scroll"><table class="tin" id="tr-tcab"><thead><tr><th>Sensor</th><th>Metraje rejilla</th><th>Metraje en muerto</th><th>Prof. por cable</th><th>Dif. vs diseño</th></tr></thead><tbody></tbody></table></div>
+</details>
+</div>
+
+<div class="card" style="margin-top:18px">
+<h3>Esquema de la sarta</h3>
+<div id="tr-svg" style="margin-top:8px"></div>
+</div>
+</div>
+</div>
+<div class="bar">
+<button class="b g nf" id="tr-pdf">Descargar PDF</button>
+<button class="b nf" id="tr-nuevo">Nuevo pozo</button>
+<span class="hint" id="tr-nombre"></span>
 </div>
 </section>
 
@@ -628,10 +719,291 @@ $('guardar').onclick = async () => {
   catch(e) { toast('No se pudo guardar (¿permiso de edición?)'); }
 };
 
+/* ---------- marcaje de sensores en barras tremie ---------- */
+const TR_LS = 'hidro5478.tre.v1';
+const TRF = ['tr-pozo','tr-sonda','tr-fecha','tr-fondo','tr-muerto','tr-contra','tr-desf'];
+const f3 = n => (n==null||isNaN(n)) ? '' : Number(n).toFixed(3).replace('.',',');
+const nuevoSensor = l => ({ l, prof:'', serie:'', modelo:'', mr:'', mm:'' });
+let tr = { sens: 'ABCDE'.split('').map(nuevoSensor), bars: [] };
+
+function trGuardar(){ try { localStorage.setItem(TR_LS, JSON.stringify({ sens: tr.sens, bars: tr.bars, f: Object.fromEntries(TRF.map(id => [id, $(id).value])) })); } catch(e){} }
+function trCargar(d){
+  if (!d) return;
+  tr.sens = Array.isArray(d.sens) && d.sens.length ? d.sens : tr.sens;
+  tr.bars = Array.isArray(d.bars) ? d.bars : [];
+  TRF.forEach(id => { if (d.f && d.f[id] != null) $(id).value = d.f[id]; });
+}
+
+function trCalc(){
+  const fondo = num($('tr-fondo').value), muerto = num($('tr-muerto').value) ?? 0, contra = num($('tr-contra').value) ?? 0;
+  let acc = 0; const cum = tr.bars.map(b => (acc += (num(b.L) || 0)));
+  const total = acc;
+  const primeraCon = d => { for (let i = 0; i < cum.length; i++) if (cum[i] >= d - 1e-9) return i; return -1; };
+  const prev = i => i ? cum[i-1] : 0;
+  const marcas = tr.sens.map((s, k) => {
+    const p = num(s.prof); if (p == null) return null;
+    const r = { s, k, p, lvl: 2 };
+    if (fondo == null) { r.est = 'Falta el fondo del pozo'; return r; }
+    if (p > fondo || p < 0) { r.est = 'Profundidad fuera del pozo'; return r; }
+    r.dist = fondo - p;
+    const i = primeraCon(r.dist);
+    if (i < 0) { r.est = tr.bars.length ? 'Faltan barras para llegar a este sensor' : 'Ingresa las barras'; return r; }
+    r.i = i; r.marca = r.dist - prev(i);
+    const L = num(tr.bars[i].L), av = [];
+    if (tr.bars[i].t !== 'R') av.push('barra ciega: revisar con la propuesta');
+    if (r.marca < 0.25 || L - r.marca < 0.25) av.push('a menos de 0,25 m de una unión: revisar espacio para el calado');
+    r.est = av.length ? av.join('; ') : 'OK'; r.lvl = av.length ? 1 : 0;
+    return r;
+  });
+  const c = { total, fondo, muerto, contra, n: tr.bars.length };
+  if (fondo != null && tr.bars.length) {
+    const R = muerto + contra, meta = fondo + R;
+    c.sobre = total - fondo;
+    const m = primeraCon(meta);
+    if (m < 0) c.falta = meta - total;
+    else { c.m = m; c.Lc = meta - prev(m); c.Lm = num(tr.bars[m].L); c.corte = c.Lm - c.Lc; c.sinUso = tr.bars.length - 1 - m; }
+    if (muerto) { const j = primeraCon(fondo + muerto); if (j >= 0) { c.j = j; c.marcaM = fondo + muerto - prev(j); } }
+  }
+  return { marcas, cum, c, fondo };
+}
+
+/* textos del cierre, compartidos por la pantalla y el PDF */
+function trCierreTxt(c){
+  const L = [];
+  if (c.fondo == null || !c.n) return L;
+  const nb = c.n === 1 ? '1 barra' : c.n + ' barras';
+  if (c.sobre < 0) L.push(`Con ${nb} (${f3(c.total)} m) faltan ${f3(-c.sobre)} m para llegar a superficie.`);
+  else L.push(`Con ${nb} (${f3(c.total)} m) la tremie sobresale ${f3(c.sobre)} m sobre terreno.`);
+  const R = c.muerto + c.contra;
+  if (!c.muerto && !c.contra) { L.push('Ingresa muerto y contra para calcular la barra corta de cierre.'); return L; }
+  L.push(`Debe sobresalir muerto + contra = ${f3(c.muerto)} + ${f3(c.contra)} = ${f3(R)} m.`);
+  if (c.falta != null) L.push(`!Faltan ${f3(c.falta)} m de barras: agregar una barra de al menos ${f3(c.falta)} m.`);
+  else {
+    if (Math.abs(c.corte) < 0.0005) L.push(`La barra N° ${c.m+1} cierra justo (${f3(c.Lm)} m): no hay que cortar.`);
+    else L.push(`*Barra corta: cortar la barra N° ${c.m+1} de ${f3(c.Lm)} m a ${f3(c.Lc)} m (se cortan ${f3(c.corte)} m).`);
+    if (c.sinUso > 0) L.push(`Las barras N° ${c.m+2}${c.sinUso > 1 ? ' a ' + c.n : ''} no se usan.`);
+    if (c.Lc < 0.5) L.push('!La barra de cierre queda muy corta: evaluar otra combinación con BLY.');
+  }
+  if (c.j != null && (c.falta == null || c.j <= (c.m ?? c.n))) L.push(`*Marca del muerto: barra N° ${c.j+1} a ${f3(c.marcaM)} m del hilo macho.`);
+  return L;
+}
+
+function trFilaSens(s, i){
+  return `<tr data-i="${i}"><td><input class="tl" data-k="l" value="${esc(s.l)}" aria-label="Sensor"></td>`
+    + `<td><input data-k="prof" inputmode="decimal" value="${esc(s.prof)}" aria-label="Profundidad sensor ${esc(s.l)}"></td>`
+    + `<td><input data-k="serie" value="${esc(s.serie)}" aria-label="Serie sensor ${esc(s.l)}"></td>`
+    + `<td><input data-k="modelo" value="${esc(s.modelo)}" placeholder="VW2100-1.0" aria-label="Modelo sensor ${esc(s.l)}"></td>`
+    + `<td><button class="b s x" data-del aria-label="Quitar sensor">✕</button></td></tr>`;
+}
+function trFilaBar(b, i){
+  return `<tr data-i="${i}"><td class="nb">${i+1}</td>`
+    + `<td><select data-k="t" aria-label="Tipo barra ${i+1}"><option value="C"${b.t!=='R'?' selected':''}>Ciega</option><option value="R"${b.t==='R'?' selected':''}>Ranurada</option></select></td>`
+    + `<td><input data-k="L" inputmode="decimal" value="${esc(b.L)}" aria-label="Largo barra ${i+1}"></td>`
+    + `<td class="ac"></td><td class="te"></td>`
+    + `<td><button class="b s x" data-del aria-label="Quitar barra ${i+1}">✕</button></td></tr>`;
+}
+function trPintarTablas(){
+  $('tr-tsens').tBodies[0].innerHTML = tr.sens.map(trFilaSens).join('');
+  $('tr-tbar').tBodies[0].innerHTML = tr.bars.length ? tr.bars.map(trFilaBar).join('') : '<tr><td colspan="6" class="hint">Sin barras todavía. Agrégalas abajo o pégalas desde la planilla.</td></tr>';
+  $('tr-tcab').tBodies[0].innerHTML = tr.sens.map((s,i) => `<tr data-i="${i}"><td>${esc(s.l)}</td><td><input data-k="mr" inputmode="decimal" value="${esc(s.mr)}" aria-label="Metraje rejilla ${esc(s.l)}"></td><td><input data-k="mm" inputmode="decimal" value="${esc(s.mm)}" aria-label="Metraje muerto ${esc(s.l)}"></td><td class="pc"></td><td class="dc"></td></tr>`).join('');
+  trResultados();
+}
+
+function trResultados(){
+  const { marcas, cum, c, fondo } = trCalc();
+  [...$('tr-tbar').tBodies[0].rows].forEach((r, i) => {
+    if (!r.querySelector('.ac')) return;
+    r.querySelector('.ac').textContent = num(tr.bars[i].L) != null ? f3(cum[i]) : '';
+    r.querySelector('.te').textContent = fondo != null && num(tr.bars[i].L) != null ? (fondo - cum[i] >= 0 ? f3(fondo - cum[i]) : '+' + f3(cum[i] - fondo)) : '';
+  });
+  const ms = marcas.filter(Boolean);
+  $('tr-tmar').tBodies[0].innerHTML = ms.length ? ms.map(r => `<tr><td><b>${esc(r.s.l)}</b></td><td>${f3(r.p)}</td><td>${f3(r.dist)}</td><td>${r.i!=null ? r.i+1 : ''}</td>`
+    + `<td>${r.marca!=null ? `<b class="mk">${f3(r.marca)}</b>` : ''}</td><td class="${['ok','av','er'][r.lvl]}">${esc(r.est)}</td></tr>`).join('')
+    : '<tr><td colspan="6" class="hint" data-l="" style="padding-inline-start:0">Ingresa la profundidad de instalación de cada sensor.</td></tr>';
+  $('tr-res').innerHTML = c.n ? `<b>${c.n}</b> barras · largo total <b>${f3(c.total)}</b> m` + (fondo != null ? ` · fondo <b>${f3(fondo)}</b> m` : '') : '';
+  $('tr-cierre').innerHTML = trCierreTxt(c).map(t => t[0]==='!' ? `<p class="warn">${esc(t.slice(1))}</p>` : t[0]==='*' ? `<p class="dest">${esc(t.slice(1))}</p>` : `<p>${esc(t)}</p>`).join('');
+  // control al terminar
+  const d = num($('tr-desf').value);
+  let h = '';
+  if (d != null && ms.some(r => r.p != null)) {
+    h += Math.abs(d) > 0.05 ? `<p class="warn">Desfase de ${f3(Math.abs(d))} m (mayor a 5 cm): avisar al líder de turno. Si el diseño no lo tolera, extraer tremie, recuperar fondo y repetir.</p>` : `<p class="ok">Desfase dentro de 5 cm.</p>`;
+    h += '<div class="scroll"><table><thead><tr><th>Sensor</th><th>Diseño (m)</th><th>Real (m)</th></tr></thead><tbody>'
+      + ms.map(r => `<tr><td>${esc(r.s.l)}</td><td>${f3(r.p)}</td><td><b>${f3(r.p - d)}</b></td></tr>`).join('') + '</tbody></table></div>';
+  }
+  $('tr-ctrl').innerHTML = h;
+  // control por cable
+  [...$('tr-tcab').tBodies[0].rows].forEach((row, i) => {
+    const s = tr.sens[i]; if (!s) return;
+    const a = num(s.mr), b = num(s.mm), p = num(s.prof);
+    const pc = a != null && b != null ? Math.abs(a - b) - (c.muerto || 0) : null;
+    row.querySelector('.pc').textContent = pc != null ? f3(pc) : '';
+    row.querySelector('.dc').textContent = pc != null && p != null ? (pc - p >= 0 ? '+' : '') + f3(pc - p) : '';
+  });
+  $('tr-svg').innerHTML = trSVG(marcas, cum, c);
+  $('tr-nombre').textContent = 'Archivo: ' + trNombre();
+}
+
+function trSVG(marcas, cum, c){
+  if (c.fondo == null || !c.n) return '<p class="hint">El esquema aparece al ingresar el fondo y las barras.</p>';
+  const W = 360, H = 590, top = 22, bot = H - 46;
+  const arriba = Math.max(c.sobre, c.muerto + c.contra, 0.5), rango = c.fondo + arriba;
+  const y = p => top + (arriba + p) * (bot - top) / rango;   // p = profundidad (negativa sobre terreno)
+  const x0 = 150, bw = 22;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto" role="img" aria-label="Esquema de barras tremie y sensores">`;
+  s += `<line x1="20" x2="${W-10}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--mute)" stroke-dasharray="4 3"/><text x="20" y="${y(0)-4}" style="fill:var(--mute)" font-size="11">Terreno</text>`;
+  if (c.muerto) s += `<line x1="${x0-30}" x2="${x0+bw+30}" y1="${y(-c.muerto)}" y2="${y(-c.muerto)}" style="stroke:var(--gold)" stroke-width="2"/><text x="${x0+bw+34}" y="${y(-c.muerto)+4}" style="fill:var(--ink)" font-size="11">Muerto</text>`;
+  const salto = Math.max(1, Math.ceil(12 / ((bot - top) * 4 / rango)));
+  tr.bars.forEach((b, i) => {
+    const L = num(b.L); if (L == null) return;
+    const y1 = y(c.fondo - cum[i]), y2 = y(c.fondo - cum[i] + L);
+    s += `<rect x="${x0}" y="${y1}" width="${bw}" height="${Math.max(y2-y1,1)}" style="fill:${b.t==='R' ? 'var(--sal)' : 'var(--line)'};stroke:var(--card)" stroke-width="1"/>`;
+    if (i % salto === 0 || i === tr.bars.length - 1) s += `<text x="${x0-6}" y="${(y1+y2)/2+4}" text-anchor="end" style="fill:var(--mute)" font-size="10">${i+1}</text>`;
+  });
+  s += `<text x="${x0-6}" y="${bot+16}" text-anchor="end" style="fill:var(--mute)" font-size="11">Fondo ${f3(c.fondo)} m</text>`;
+  let ult = -1e9;
+  marcas.filter(r => r && r.marca != null).sort((a,b) => a.p - b.p).forEach(r => {
+    const yy = y(r.p), ty = Math.max(yy + 4, ult + 14); ult = ty;
+    s += `<circle cx="${x0+bw/2}" cy="${yy}" r="5" style="fill:var(--gold);stroke:var(--ink)" stroke-width="1"/>`
+      + `<line x1="${x0+bw/2+5}" x2="${x0+bw+12}" y1="${yy}" y2="${ty-4}" style="stroke:var(--ink)" stroke-width=".7"/>`
+      + `<text x="${x0+bw+14}" y="${ty}" style="fill:var(--ink)" font-size="11"><tspan font-weight="600">${esc(r.s.l)}</tspan> ${f3(r.p)} m · barra ${r.i+1} a ${f3(r.marca)}</text>`;
+  });
+  s += `<rect x="20" y="${H-14}" width="10" height="10" style="fill:var(--sal)"/><text x="34" y="${H-5}" style="fill:var(--mute)" font-size="10">Ranurada</text><rect x="100" y="${H-14}" width="10" height="10" style="fill:var(--line)"/><text x="114" y="${H-5}" style="fill:var(--mute)" font-size="10">Ciega</text>`;
+  return s + '</svg>';
+}
+
+function trNombre(){
+  const F = $('tr-fecha').value || isoLocal(new Date()); const [yy,mm,dd] = F.split('-');
+  const p = ($('tr-pozo').value || 'pozo').replace(/[\\/:*?"<>|]+/g,' ').trim();
+  return `5478-Marcaje tremie ${p} ${yy}.${mm}.${dd}.pdf`;
+}
+
+function trPDF(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit:'pt', format:'a4' });
+  const M = 28, PW = 595.28, PH = 841.89, W = PW - 2*M, BOT = PH - 30;
+  const SAL = [244,176,132];
+  doc.setLineWidth(0.5); doc.setDrawColor(0);
+  const cel = (x, y, w, h, txt, o = {}) => {
+    if (o.fill) { doc.setFillColor(...o.fill); doc.rect(x, y, w, h, 'F'); }
+    if (o.border !== false) doc.rect(x, y, w, h);
+    if (txt == null || txt === '') return;
+    doc.setFont('helvetica', o.bold ? 'bold' : 'normal'); let fs = o.fs || 7.5; doc.setFontSize(fs);
+    const lines = String(txt).split('\n').map(pdfTxt);
+    while (fs > 5 && Math.max(...lines.map(l => doc.getTextWidth(l))) > w - 5) { fs -= .25; doc.setFontSize(fs); }
+    const lh = fs * 1.15, y0 = y + h/2 - (lines.length-1)*lh/2 + fs*0.35;
+    lines.forEach((l, i) => o.align === 'left' ? doc.text(l, x+3, y0+i*lh) : doc.text(l, x+w/2, y0+i*lh, {align:'center'}));
+  };
+  const { marcas, cum, c, fondo } = trCalc();
+  let y = M;
+  doc.rect(M, y, W, 64);
+  try { doc.addImage(LOGO_BHP, 'PNG', M+12, y+22, 46, 18); } catch(e){}
+  try { doc.addImage(LOGO_ASPEN, 'PNG', M+W-74, y+14, 58, 33); } catch(e){}
+  doc.setFont('helvetica','bold'); doc.setFontSize(8);
+  ['PROYECTO 5478','SUPERVISION','INSTRUMENTACION PIEZOMETROS DE CUERDA VIBRANTE','MARCAJE DE SENSORES EN BARRAS TREMIE']
+    .forEach((t, i) => doc.text(t, M+W/2, y+15+i*11, {align:'center'}));
+  y += 72;
+  // datos del pozo
+  const cw = W/6, rh = 16;
+  const fila = (pares) => { pares.forEach(([k, v], i) => { cel(M+cw*2*i, y, cw*.95, rh, k, {fill:SAL, bold:true, fs:7}); cel(M+cw*2*i+cw*.95, y, cw*1.05, rh, v, {fs:7.5}); }); y += rh; };
+  fila([['Pozo / sondaje', $('tr-pozo').value], ['Sonda', $('tr-sonda').value], ['Fecha', $('tr-fecha').value ? fechaLarga($('tr-fecha').value) : '']]);
+  fila([['Fondo pozo (m MD)', f3(fondo)], ['Muerto / contra (m)', `${f3(c.muerto)} / ${f3(c.contra)}`], ['Largo total barras (m)', f3(c.total)]]);
+  y += 12;
+  // sensores
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Marcas de sensores', M, y); y += 5;
+  const sc = [[.07,'Sensor'],[.12,'Prof. instalacion\n(m)'],[.13,'N° serie'],[.12,'Modelo / MPa'],[.10,'Dist. desde\nfondo (m)'],[.07,'Barra N°'],[.08,'Tipo barra'],[.12,'Marca desde\nhilo macho (m)'],[.19,'Estado']];
+  const tabla = (cols, filas, hh, rhh) => {
+    const enc = () => { let x = M; cols.forEach(([f, t]) => { cel(x, y, W*f, hh, t, {fill:SAL, bold:true, fs:6.8}); x += W*f; }); y += hh; };
+    enc();
+    filas.forEach(f => { if (y + rhh > BOT) { doc.addPage(); y = M; enc(); }
+      let x = M; f.forEach((v, i) => { const o = typeof v === 'object' && v ? v : {t: v}; cel(x, y, W*cols[i][0], rhh, o.t, {fs:7.2, bold:o.b, align:o.a}); x += W*cols[i][0]; }); y += rhh; });
+  };
+  tabla(sc, marcas.filter(Boolean).map(r => [ {t:r.s.l, b:true}, f3(r.p), r.s.serie, r.s.modelo, f3(r.dist), r.i!=null ? r.i+1 : '', r.i!=null ? (tr.bars[r.i].t==='R'?'Ranurada':'Ciega') : '', {t:f3(r.marca), b:true}, {t:r.est, a:'left'} ]), 20, 15);
+  y += 10;
+  // cierre
+  const ct = trCierreTxt(c);
+  if (ct.length) {
+    if (y + 14 + ct.length*11 > BOT) { doc.addPage(); y = M; }
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Barra corta y marca del muerto', M, y); y += 4;
+    const top = y; y += 4;
+    ct.forEach(t => { const b = t[0]==='*' || t[0]==='!'; doc.setFont('helvetica', b ? 'bold' : 'normal'); doc.setFontSize(7.6); doc.text(pdfTxt(b ? t.slice(1) : t), M+5, y+8); y += 11; });
+    y += 3; doc.rect(M, top, W, y-top); y += 12;
+  }
+  // barras
+  if (y + 40 > BOT) { doc.addPage(); y = M; }
+  doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.text('Registro de barras tremie (N° 1 = fondo)', M, y); y += 5;
+  const enBarra = i => {
+    const t = marcas.filter(r => r && r.i === i).map(r => `Sensor ${r.s.l} a ${f3(r.marca)} m`);
+    if (c.j === i) t.push(`Muerto a ${f3(c.marcaM)} m`);
+    if (c.m === i && c.corte > 0.0005) t.push(`Cortar a ${f3(c.Lc)} m`);
+    if (c.m != null && i > c.m) t.push('No se usa');
+    return t.join(' · ');
+  };
+  tabla([[.07,'N°'],[.11,'Tipo'],[.13,'Largo real (m)'],[.13,'Acumulado (m)'],[.13,'Prof. techo (m)'],[.43,'Marcas en la barra (desde hilo macho)']],
+    tr.bars.map((b, i) => [i+1, b.t==='R'?'Ranurada':'Ciega', f3(num(b.L)), f3(cum[i]), fondo!=null ? (fondo-cum[i] >= 0 ? f3(fondo-cum[i]) : '+'+f3(cum[i]-fondo)) : '', {t:enBarra(i), a:'left', b:!!enBarra(i)}]), 18, 13);
+  y += 10;
+  const notas = ['La marca se mide desde el hilo macho de la barra indicada hacia el hilo hembra. Barras medidas sin hilo macho.',
+    'Profundidades a lo largo del sondaje (MD). Confirmar al cierre que la marca del muerto coincide (desfase > 5 cm: avisar al lider).',
+    'Referencia: PE-HIDR-SPC-004 e I-SPC-002.'];
+  if (y + notas.length*10 + 50 > BOT) { doc.addPage(); y = M; }
+  doc.setFont('helvetica','normal'); doc.setFontSize(7); notas.forEach(n => { doc.text(pdfTxt(n), M, y); y += 10; });
+  y += 28;
+  doc.setDrawColor(0); [[M, 'Marcado por (Aspen)'], [M+W/2+10, 'Revisado por']].forEach(([x, t]) => { doc.line(x, y, x+W/2-20, y); doc.text(t, x, y+10); });
+  return doc;
+}
+
+$('tr-pdf').onclick = async () => {
+  if (!window.jspdf) return toast('No se pudo cargar el generador de PDF. Revisa la conexión y recarga.');
+  if (!tr.bars.length || num($('tr-fondo').value) == null) return toast('Faltan el fondo del pozo o las barras');
+  let doc; try { doc = trPDF(); } catch(e) { console.error(e); return toast('Error al generar el PDF: ' + e.message); }
+  const name = trNombre();
+  if (dl) {
+    try { await dl.save({ filename: name, data: doc.output('blob') }); toast('PDF descargado: ' + name); }
+    catch(e) { toast(e.code==='declined' ? 'Descarga cancelada' : 'No se pudo descargar (' + (e.code||e.message) + ')'); }
+  } else { try { doc.save(name); } catch(e) { toast('La descarga no está disponible en esta vista'); } }
+};
+
+/* eventos */
+const trTabla = (id, arr, k) => {
+  const t = $(id);
+  t.addEventListener('input', e => { const tr_ = e.target.closest('tr[data-i]'); if (!tr_ || !e.target.dataset.k) return; arr()[+tr_.dataset.i][e.target.dataset.k] = e.target.value; trResultados(); trGuardar(); });
+  t.addEventListener('change', e => { if (e.target.tagName === 'SELECT') { arr()[+e.target.closest('tr').dataset.i][e.target.dataset.k] = e.target.value; trResultados(); trGuardar(); } });
+  t.addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; arr().splice(+e.target.closest('tr').dataset.i, 1); trPintarTablas(); trGuardar(); });
+};
+trTabla('tr-tsens', () => tr.sens);
+trTabla('tr-tbar', () => tr.bars);
+trTabla('tr-tcab', () => tr.sens);
+TRF.forEach(id => $(id).addEventListener('input', () => { trResultados(); trGuardar(); }));
+$('tr-pozo').addEventListener('change', () => { const k = $('tr-pozo').value.trim().toUpperCase(); const p = cat(k); if (p.sonda && !$('tr-sonda').value) { $('tr-sonda').value = p.sonda; trGuardar(); } });
+$('tr-addsens').onclick = () => { const usadas = new Set(tr.sens.map(s => s.l)); const l = 'ABCDEFGHIJKL'.split('').find(x => !usadas.has(x)) || ''; tr.sens.push(nuevoSensor(l)); trPintarTablas(); trGuardar(); };
+$('tr-addbar').onclick = () => {
+  const n = Math.max(1, Math.min(80, parseInt($('tr-n').value) || 1)), L = $('tr-l').value.trim();
+  if (num(L) == null) return toast('Indica el largo real de las barras');
+  for (let i = 0; i < n; i++) tr.bars.push({ t: $('tr-t').value, L });
+  trPintarTablas(); trGuardar();
+};
+$('tr-pastebtn').onclick = () => {
+  const out = [];
+  for (const line of $('tr-paste').value.split('\n')) {
+    const m = line.match(/-?\d+(?:[.,]\d+)?/g); if (!m) continue;
+    const L = m.map(x => num(x)).filter(v => v != null && v > 0.2 && v < 12).pop(); if (L == null) continue;
+    out.push({ t: /\b(r|ran|ranurad[ao])\b/i.test(norm(line)) ? 'R' : 'C', L: String(L).replace('.', ',') });
+  }
+  if (!out.length) return toast('No encontré largos en lo pegado');
+  tr.bars = out; trPintarTablas(); trGuardar(); toast(out.length + ' barras cargadas');
+};
+$('tr-nuevo').onclick = () => {
+  if ((tr.bars.length || tr.sens.some(s => s.prof)) && !confirm('¿Borrar los datos del pozo actual?')) return;
+  tr = { sens: 'ABCDE'.split('').map(nuevoSensor), bars: [] };
+  TRF.forEach(id => $(id).value = ''); $('tr-fecha').value = isoLocal(new Date());
+  trPintarTablas(); trGuardar();
+};
+{ let d = null; try { d = JSON.parse(localStorage.getItem(TR_LS)); } catch(e){} trCargar(d); if (!$('tr-fecha').value) $('tr-fecha').value = isoLocal(new Date()); trPintarTablas(); }
+const trLista = () => { $('tr-pozos').innerHTML = Object.keys({...CATALOGO, ...catLocal}).sort().map(p => `<option value="${esc(p)}">`).join(''); };
+
 /* ---------- navegación ---------- */
 function ver(v){ document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id==='v-'+v));
-  if (v==='cat') pintarCat(); if (v==='hist') pintarHist(); }
+  if (v==='cat') pintarCat(); if (v==='tre') trLista(); if (v==='hist') pintarHist(); }
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) ver(b.dataset.v); });
 
 /* ---------- catálogo cifrado ---------- */
