@@ -105,6 +105,8 @@ button.x{min-width:36px;padding:4px 8px;color:var(--mute)}
 td.ok,p.ok{color:light-dark(#2f7d3a,#7cc489);font-weight:500}td.av{color:var(--warn);font-size:13px}td.er{color:light-dark(#b3261e,#ff8a80);font-weight:500;font-size:13px}
 .cierre{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--goldsoft);border-left:4px solid var(--gold)}
 .cierre:empty{display:none}.cierre p{margin:4px 0;font-size:14px}.cierre p.dest{font-weight:600;font-size:15px}
+.tramo{border:1px solid var(--line);border-radius:10px;padding:12px;margin-top:10px;background:light-dark(#fafbfc,#181a1d)}
+.tramo button.x{align-self:end}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.logo img{height:46px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
@@ -120,6 +122,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 <div class="navw"><nav>
 <button data-v="rd" class="on">Informe diario PDF</button>
 <button data-v="tre">Instalación de sensores</button>
+<button data-v="lec">Volumen y lechada</button>
 <button data-v="cat">Catálogo de pozos</button>
 <button data-v="hist">Historial</button>
 <button data-v="next">Próximas herramientas</button>
@@ -242,6 +245,70 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 </div>
 </section>
 
+<section class="view" id="v-lec">
+<div class="grid2">
+<div>
+<div class="card">
+<div class="step"><i>1</i><h2>Tramos del pozo</h2></div>
+<div class="row">
+<div><label for="lc-pozo">Pozo / sondaje</label><input id="lc-pozo" list="tr-pozos" placeholder="SPD6325"></div>
+<div style="flex:0 1 150px"><label for="lc-sobre">Sobreconsumo (%)</label><input id="lc-sobre" inputmode="decimal" placeholder="0"></div>
+</div>
+<p class="hint">Un tramo por cada diámetro, desde boca de pozo hasta el fondo (MD). Usa el diámetro real perforado (corona, tricono o martillo), no el de la barra. Si algo queda dentro del pozo (tremie, PVC), indícalo para descontarlo.</p>
+<div id="lc-tramos"></div>
+<div class="row" style="margin-top:10px"><button class="b s nf" id="lc-add">+ Tramo</button></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<div class="step"><i>2</i><h2>Receta de lechada</h2></div>
+<p class="hint" style="margin:0 0 10px">Por cada 100 L de agua. Valores por defecto: receta de la propuesta (Mikkelsen &amp; Green, 2003). La dosis de acelerante la recomienda el experto de la empresa perforista.</p>
+<div class="row">
+<div><label for="lc-cem">Cemento (kg)</label><input id="lc-cem" inputmode="decimal" value="40"></div>
+<div><label for="lc-ben">Bentonita (kg)</label><input id="lc-ben" inputmode="decimal" value="12"></div>
+<div><label for="lc-acc">Acelerante AMC-KCL (kg)</label><input id="lc-acc" inputmode="decimal" value="2,5"></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div><label for="lc-scem">Saco cemento (kg)</label><input id="lc-scem" inputmode="decimal" value="25"></div>
+<div><label for="lc-sben">Saco bentonita (kg)</label><input id="lc-sben" inputmode="decimal" value="22,68"></div>
+<div><label for="lc-mix">Agua por tanda del mixer (L)</label><input id="lc-mix" inputmode="decimal" placeholder="opcional"></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div><label for="lc-rend">Rendimiento (L de lechada por 100 L de agua)</label><input id="lc-rend" inputmode="decimal" placeholder="calculado"></div>
+</div>
+<p class="hint" id="lc-rendtxt"></p>
+</div>
+</div>
+
+<div>
+<div class="card">
+<div class="step"><i>3</i><h2>Volumen del pozo</h2></div>
+<div class="scroll"><table class="stack" id="lc-tvol"><thead><tr><th>Tramo (m)</th><th>Diámetro</th><th>L/m</th><th>Volumen (L)</th></tr></thead><tbody></tbody></table></div>
+<div class="sum" id="lc-sum"></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<div class="step"><i>4</i><h2>Materiales</h2></div>
+<div class="row">
+<div><label for="lc-obj">Volumen de lechada a preparar (L)</label><input id="lc-obj" inputmode="decimal" placeholder="todo el pozo"></div>
+</div>
+<p class="hint">Vacío = volumen total del pozo con sobreconsumo. Escribe otro valor para una etapa.</p>
+<div id="lc-mat"></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+<div class="step"><i>5</i><h2>Techo esperado de la lechada</h2></div>
+<p class="hint" style="margin:0 0 10px">Hasta dónde sube desde el fondo un volumen dado (sin pérdidas a la formación). Sirve para decidir cuántas barras HQ retirar para que la lechada no las toque.</p>
+<div class="row"><div><label for="lc-iny">Volumen de lechada inyectado (L)</label><input id="lc-iny" inputmode="decimal"></div></div>
+<div id="lc-techo"></div>
+</div>
+</div>
+</div>
+<div class="bar">
+<button class="b g nf" id="lc-copiar">Copiar resumen para WhatsApp</button>
+<button class="b nf" id="lc-nuevo">Nuevo pozo</button>
+</div>
+</section>
+
 <section class="view" id="v-cat">
 <div class="card">
 <h2>Catálogo de pozos</h2>
@@ -283,7 +350,6 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 <div class="soon">
 <div class="card"><h3>Informe de cambio de turno semanal</h3><p>Consolidar los reportes diarios de la semana por equipo y pozo, sin duplicar Operaciones y Novedades.</p></div>
 <div class="card"><h3>Cuadratura y presiones Lugeon</h3><p>Barras, barra corta, marca del muerto y presión máxima por profundidad de cámara.</p></div>
-<div class="card"><h3>Lechada y volúmenes</h3><p>Receta escalada por agua, volumen teórico por tramo, sellos y techo esperado.</p></div>
 <div class="card"><h3>Cuerda vibrante</h3><p>Lecturas a nivel piezométrico con los factores de la hoja de calibración.</p></div>
 </div>
 </section>
@@ -1000,10 +1066,142 @@ $('tr-nuevo').onclick = () => {
 { let d = null; try { d = JSON.parse(localStorage.getItem(TR_LS)); } catch(e){} trCargar(d); if (!$('tr-fecha').value) $('tr-fecha').value = isoLocal(new Date()); trPintarTablas(); }
 const trLista = () => { $('tr-pozos').innerHTML = Object.keys({...CATALOGO, ...catLocal}).sort().map(p => `<option value="${esc(p)}">`).join(''); };
 
+/* ---------- volumen del pozo y lechada ---------- */
+const LC_LS = 'hidro5478.lec.v1';
+const IN = 25.4;
+/* Diámetro de pozo = diámetro exterior de la herramienta de corte. Valores nominales de catálogo: verificar con BLY. */
+const DIAM = [
+  ['Coronas diamantina (wireline)', [['AQ',48.0],['BQ',60.0],['NQ',75.7],['NQ3',75.7],['HQ',96.0],['HQ3',96.1],['PQ',122.6],['PQ3',122.6]]],
+  ['Zapata de casing (perforando con casing)', [['NW zapata',91.9],['HW / HWT zapata',117.5],['PW / PWT zapata',143.5]]],
+  ['Dentro de casing (diámetro interior)', [['NW / NWT casing DI',76.2],['HW / HWT casing DI',101.6],['PW / PWT casing DI',127.0]]],
+  ['Martillo / tricono (pulgadas)', ['4 1/2','4 3/4','5','5 1/8','5 1/4','5 1/2','5 3/4','6','6 1/8','6 1/4','6 1/2','6 3/4','7 7/8','8','8 1/2','8 3/4','9 7/8','10','10 5/8','12 1/4','14 3/4','17 1/2'].map(p => [p+'"', pulg(p)*IN])],
+];
+const DENTRO = [['', 'Nada (pozo libre)', 0, 0], ['t15', 'Tremie 1 1/2" (solo acero)', 48.3, 40.9], ['t2', 'Tremie 2" (solo acero)', 60.3, 52.5],
+  ['p2', 'PVC 2" (anular)', 60.3, 0], ['p4', 'PVC 4" (anular)', 114.3, 0], ['p6', 'PVC 6" (anular)', 168.3, 0], ['p8', 'PVC 8" (anular)', 219.1, 0], ['otro', 'Otro (DE mm, anular)', 0, 0]];
+function pulg(s){
+  s = String(s ?? '').replace(/["”″]|pulg(adas)?|in\b/gi,'').trim(); if (!s) return null;
+  const m = s.match(/^(\d+)?[\s\-]*(?:(\d+)\s*\/\s*(\d+))?$/);
+  if (m && (m[1] || m[2])) return (+m[1] || 0) + (m[2] ? +m[2] / +m[3] : 0);
+  return num(s);
+}
+const DMAP = {}; DIAM.forEach(([g, l]) => l.forEach(([n, mm]) => DMAP[n] = mm));
+const lpm = mm => Math.PI / 4 * (mm / 1000) ** 2 * 1000;
+const f0 = n => (n==null||isNaN(n)) ? '' : Math.round(n).toLocaleString('es-CL');
+const fd = (n, d) => (n==null||isNaN(n)) ? '' : Number(n).toLocaleString('es-CL', {minimumFractionDigits:d, maximumFractionDigits:d});
+const nuevoTramo = () => ({ desde:'', hasta:'', d:'HQ', c:'', in_:'', ide:'' });
+let lc = { tramos: [ { desde:'0', hasta:'', d:'HQ', c:'', in_:'', ide:'' } ] };
+const LCF = ['lc-pozo','lc-sobre','lc-cem','lc-ben','lc-acc','lc-scem','lc-sben','lc-mix','lc-rend','lc-obj','lc-iny'];
+
+function diamDe(t){
+  if (t.d === 'mm') return num(t.c);
+  if (t.d === 'in') { const p = pulg(t.c); return p ? p * IN : null; }
+  return DMAP[t.d] ?? null;
+}
+function dentroDe(t){ const o = DENTRO.find(x => x[0] === t.in_) || DENTRO[0]; if (o[0] === 'otro') return { de: num(t.ide) || 0, di: 0, n: 'DE ' + (t.ide||'') + ' mm' }; return { de: o[2], di: o[3], n: o[0] ? o[1] : '' }; }
+
+function lcCalc(){
+  const sob = (num($('lc-sobre').value) || 0) / 100;
+  const filas = lc.tramos.map(t => {
+    const a = num(t.desde), b = num(t.hasta), D = diamDe(t), x = dentroDe(t);
+    if (a == null || b == null || D == null || b <= a) return { t, ok:false, a, b, D };
+    const neto = lpm(D) - lpm(x.de) + lpm(x.di);
+    return { t, ok:true, a, b, D, x, lm: neto, lmS: neto * (1 + sob), L: b - a, V: neto * (b - a), VS: neto * (b - a) * (1 + sob) };
+  });
+  const ok = filas.filter(f => f.ok);
+  const V = ok.reduce((s, f) => s + f.V, 0), VS = ok.reduce((s, f) => s + f.VS, 0);
+  const fondo = ok.length ? Math.max(...ok.map(f => f.b)) : null;
+  const cem = num($('lc-cem').value) || 0, ben = num($('lc-ben').value) || 0, acc = num($('lc-acc').value) || 0;
+  const rendCalc = 100 + cem / 3.15 + ben / 2.6 + acc / 1.98;
+  const rend = num($('lc-rend').value) || rendCalc;
+  const dens = (100 + cem + ben + acc) / rendCalc;
+  return { filas, ok, V, VS, sob, fondo, cem, ben, acc, rend, rendCalc, dens };
+}
+
+function lcOpciones(sel){
+  return DIAM.map(([g, l]) => `<optgroup label="${esc(g)}">` + l.map(([n, mm]) => `<option value="${esc(n)}"${n===sel?' selected':''}>${esc(n)} · ${fd(mm,1)} mm</option>`).join('') + '</optgroup>').join('')
+    + `<optgroup label="Otro"><option value="mm"${sel==='mm'?' selected':''}>Otro, en mm</option><option value="in"${sel==='in'?' selected':''}>Otro, en pulgadas</option></optgroup>`;
+}
+function lcPintarTramos(){
+  $('lc-tramos').innerHTML = lc.tramos.map((t, i) => `<div class="tramo" data-i="${i}">
+<div class="row">
+<div style="flex:0 1 96px"><label>Desde (m)</label><input data-k="desde" inputmode="decimal" value="${esc(t.desde)}"></div>
+<div style="flex:0 1 96px"><label>Hasta (m)</label><input data-k="hasta" inputmode="decimal" value="${esc(t.hasta)}"></div>
+<div style="flex:1 1 180px"><label>Diámetro del pozo</label><select data-k="d">${lcOpciones(t.d)}</select></div>
+<div class="cust" style="flex:0 1 120px"${t.d==='mm'||t.d==='in'?'':' hidden'}><label>${t.d==='in'?'Pulgadas':'mm'}</label><input data-k="c" value="${esc(t.c)}" placeholder="${t.d==='in'?'5 1/4':'96'}"></div>
+</div>
+<div class="row" style="margin-top:8px">
+<div style="flex:1 1 180px"><label>Queda dentro</label><select data-k="in_">${DENTRO.map(o => `<option value="${o[0]}"${o[0]===t.in_?' selected':''}>${esc(o[1])}</option>`).join('')}</select></div>
+<div style="flex:0 1 120px"${t.in_==='otro'?'':' hidden'}><label>DE (mm)</label><input data-k="ide" inputmode="decimal" value="${esc(t.ide)}"></div>
+<button class="b s x nf" data-del aria-label="Quitar tramo">✕ Quitar</button>
+</div></div>`).join('');
+  lcResultados();
+}
+
+function lcMateriales(Vl, r){
+  const agua = Vl / r.rend * 100, k = agua / 100;
+  const scem = num($('lc-scem').value) || 0, sben = num($('lc-sben').value) || 0, mix = num($('lc-mix').value);
+  const o = { Vl, agua, cem: r.cem * k, ben: r.ben * k, acc: r.acc * k };
+  o.sCem = scem ? o.cem / scem : null; o.sBen = sben ? o.ben / sben : null;
+  if (mix) { o.tandas = Math.ceil(agua / mix - 1e-9); o.mix = mix; o.mCem = r.cem * mix / 100; o.mBen = r.ben * mix / 100; o.mAcc = r.acc * mix / 100; o.mLec = mix * r.rend / 100; }
+  return o;
+}
+
+function lcResultados(){
+  const r = lcCalc();
+  $('lc-tvol').tBodies[0].innerHTML = r.filas.length ? r.filas.map(f => f.ok
+    ? `<tr><td>${fd(f.a,2)} – ${fd(f.b,2)}</td><td>${esc(f.t.d==='in' ? f.t.c+'"' : f.t.d==='mm' ? f.t.c+' mm' : f.t.d)} · ${fd(f.D,1)} mm${f.x.n ? '<br><span class="hint">− ' + esc(f.x.n) + '</span>' : ''}</td><td>${fd(f.lm,2)}</td><td><b>${f0(f.V)}</b></td></tr>`
+    : `<tr><td colspan="4" class="hint" data-l="" style="padding-inline-start:0">Tramo incompleto (revisa desde, hasta y diámetro)</td></tr>`).join('') : '';
+  $('lc-sum').innerHTML = r.ok.length ? `<div><b>${f0(r.V)}</b><span>litros del pozo</span></div><div><b>${fd(r.V/1000,2)}</b><span>m³</span></div><div><b>${f0(r.VS)}</b><span>litros con ${fd(r.sob*100,0)} % sobreconsumo</span></div>` : '';
+  $('lc-rendtxt').textContent = `Rendimiento teórico ${fd(r.rendCalc,1)} L por 100 L de agua y densidad teórica ${fd(r.dens,3)} g/cc (densidades relativas supuestas: cemento 3,15, bentonita 2,6, acelerante 1,98). El objetivo en terreno es 1,29 ± 0,05 g/cc [PE-HIDR-SPC-004]; si mides otro rendimiento, escríbelo arriba.`;
+  const Vl = num($('lc-obj').value) ?? r.VS;
+  let h = '';
+  if (Vl > 0) {
+    const m = lcMateriales(Vl, r);
+    h = `<div class="sum"><div><b>${f0(m.agua)}</b><span>L de agua</span></div><div><b>${f0(m.cem)}</b><span>kg cemento${m.sCem!=null ? ' · ' + fd(m.sCem,1) + ' sacos' : ''}</span></div><div><b>${f0(m.ben)}</b><span>kg bentonita${m.sBen!=null ? ' · ' + fd(m.sBen,1) + ' sacos' : ''}</span></div></div>
+<p class="kpi" style="margin-top:10px">Acelerante AMC-KCL: <b>${fd(m.acc,1)}</b> kg · Lechada resultante: <b>${f0(m.Vl)}</b> L</p>`;
+    if (m.tandas) h += `<div class="cierre"><p class="dest">${m.tandas} tanda${m.tandas>1?'s':''} de ${f0(m.mix)} L de agua</p><p>Por tanda: ${fd(m.mCem,1)} kg cemento · ${fd(m.mBen,1)} kg bentonita · ${fd(m.mAcc,2)} kg acelerante → ${f0(m.mLec)} L de lechada.</p></div>`;
+    h += `<p class="hint">Sacos con decimal: redondear hacia arriba al pedir material. Agua de laguna operacional, CE bajo el límite de la propuesta (por defecto < 10 mS/cm).</p>`;
+  } else h = '<p class="hint">Completa los tramos para calcular.</p>';
+  $('lc-mat').innerHTML = h;
+  // techo esperado
+  const iny = num($('lc-iny').value); let t = '';
+  if (iny > 0 && r.ok.length) {
+    let resto = iny, techo = r.fondo;
+    const orden = [...r.ok].sort((x, y) => y.b - x.b);
+    for (const f of orden) { const top = Math.min(techo, f.b), cap = (top - f.a) * f.lmS; if (top <= f.a) continue;
+      if (resto <= cap) { techo = top - resto / f.lmS; resto = 0; break; } resto -= cap; techo = f.a; }
+    t = resto > 0 ? `<p class="dest">El volumen llena todo el pozo y sobran ${f0(resto)} L.</p>`
+      : `<p class="dest" style="font-size:18px">Techo esperado: ${fd(techo,2)} m</p><p class="hint">Columna de lechada de ${fd(r.fondo - techo,2)} m sobre el fondo (${fd(r.fondo,2)} m), con ${fd(r.sob*100,0)} % de sobreconsumo.</p>`;
+  }
+  $('lc-techo').innerHTML = t;
+}
+
+function lcResumen(){
+  const r = lcCalc(), Vl = num($('lc-obj').value) ?? r.VS, m = lcMateriales(Vl, r), p = $('lc-pozo').value.trim();
+  const L = [`*Volumen y lechada${p ? ' ' + p : ''}*`];
+  r.ok.forEach(f => L.push(`- ${fd(f.a,2)}–${fd(f.b,2)} m · ${f.t.d==='in' ? f.t.c+'"' : f.t.d==='mm' ? f.t.c+' mm' : f.t.d} (${fd(f.D,1)} mm)${f.x.n ? ' − ' + f.x.n : ''}: ${f0(f.V)} L`));
+  L.push(`Volumen pozo: ${f0(r.V)} L${r.sob ? ` (${f0(r.VS)} L con ${fd(r.sob*100,0)} % sobreconsumo)` : ''}`);
+  L.push(`Receta por 100 L agua: ${fd(r.cem,1)} kg cemento + ${fd(r.ben,1)} kg bentonita + ${fd(r.acc,1)} kg AMC-KCL`);
+  L.push(`Para ${f0(Vl)} L de lechada: ${f0(m.agua)} L agua · ${f0(m.cem)} kg cemento${m.sCem!=null?` (${fd(m.sCem,1)} sacos)`:''} · ${f0(m.ben)} kg bentonita${m.sBen!=null?` (${fd(m.sBen,1)} sacos)`:''} · ${fd(m.acc,1)} kg acelerante`);
+  if (m.tandas) L.push(`${m.tandas} tandas de ${f0(m.mix)} L agua: ${fd(m.mCem,1)} kg cemento · ${fd(m.mBen,1)} kg bentonita · ${fd(m.mAcc,2)} kg acelerante c/u`);
+  L.push('Densidad objetivo 1,29 ± 0,05 g/cc');
+  return L.join('\n');
+}
+
+function lcGuardar(){ try { localStorage.setItem(LC_LS, JSON.stringify({ tramos: lc.tramos, f: Object.fromEntries(LCF.map(id => [id, $(id).value])) })); } catch(e){} }
+$('lc-tramos').addEventListener('input', e => { const d = e.target.closest('[data-i]'); if (!d || !e.target.dataset.k) return; lc.tramos[+d.dataset.i][e.target.dataset.k] = e.target.value;
+  if (e.target.tagName === 'SELECT') lcPintarTramos(); else lcResultados(); lcGuardar(); });
+$('lc-tramos').addEventListener('click', e => { if (!e.target.closest('[data-del]')) return; lc.tramos.splice(+e.target.closest('[data-i]').dataset.i, 1); lcPintarTramos(); lcGuardar(); });
+$('lc-add').onclick = () => { const u = lc.tramos[lc.tramos.length-1]; const t = nuevoTramo(); if (u) { t.desde = u.hasta; t.d = u.d; t.c = u.c; } lc.tramos.push(t); lcPintarTramos(); lcGuardar(); };
+LCF.forEach(id => $(id).addEventListener('input', () => { lcResultados(); lcGuardar(); }));
+$('lc-copiar').onclick = async () => { const t = lcResumen(); try { await navigator.clipboard.writeText(t); toast('Resumen copiado'); } catch(e) { prompt('Copia el resumen:', t); } };
+$('lc-nuevo').onclick = () => { if (!confirm('¿Borrar los tramos del pozo actual?')) return; lc.tramos = [ { ...nuevoTramo(), desde:'0' } ]; ['lc-pozo','lc-obj','lc-iny'].forEach(id => $(id).value = ''); lcPintarTramos(); lcGuardar(); };
+{ let d = null; try { d = JSON.parse(localStorage.getItem(LC_LS)); } catch(e){} if (d) { if (Array.isArray(d.tramos) && d.tramos.length) lc.tramos = d.tramos; LCF.forEach(id => { if (d.f && d.f[id] != null) $(id).value = d.f[id]; }); } lcPintarTramos(); }
+
 /* ---------- navegación ---------- */
 function ver(v){ document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v===v));
   document.querySelectorAll('section.view').forEach(s => s.classList.toggle('on', s.id==='v-'+v));
-  if (v==='cat') pintarCat(); if (v==='tre') trLista(); if (v==='hist') pintarHist(); }
+  if (v==='cat') pintarCat(); if (v==='tre' || v==='lec') trLista(); if (v==='hist') pintarHist(); }
 document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) ver(b.dataset.v); });
 
 /* ---------- catálogo cifrado ---------- */
