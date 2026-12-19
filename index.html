@@ -119,7 +119,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 </div></header>
 <div class="navw"><nav>
 <button data-v="rd" class="on">Informe diario PDF</button>
-<button data-v="tre">Marcaje tremie</button>
+<button data-v="tre">Instalación de sensores</button>
 <button data-v="cat">Catálogo de pozos</button>
 <button data-v="hist">Historial</button>
 <button data-v="next">Próximas herramientas</button>
@@ -874,7 +874,7 @@ function trSVG(marcas, cum, c){
 function trNombre(){
   const F = $('tr-fecha').value || isoLocal(new Date()); const [yy,mm,dd] = F.split('-');
   const p = ($('tr-pozo').value || 'pozo').replace(/[\\/:*?"<>|]+/g,' ').trim();
-  return `5478-Marcaje tremie ${p} ${yy}.${mm}.${dd}.pdf`;
+  return `5478-Instalacion sensores ${p} ${yy}.${mm}.${dd}.pdf`;
 }
 
 function trPDF(){
@@ -899,7 +899,7 @@ function trPDF(){
   try { doc.addImage(LOGO_BHP, 'PNG', M+12, y+22, 46, 18); } catch(e){}
   try { doc.addImage(LOGO_ASPEN, 'PNG', M+W-74, y+14, 58, 33); } catch(e){}
   doc.setFont('helvetica','bold'); doc.setFontSize(8);
-  ['PROYECTO 5478','SUPERVISION','INSTRUMENTACION PIEZOMETROS DE CUERDA VIBRANTE','MARCAJE DE SENSORES EN BARRAS TREMIE']
+  ['PROYECTO 5478','SUPERVISION','INSTRUMENTACION PIEZOMETROS DE CUERDA VIBRANTE','INSTALACION DE SENSORES EN BARRAS TREMIE']
     .forEach((t, i) => doc.text(t, M+W/2, y+15+i*11, {align:'center'}));
   y += 72;
   // datos del pozo
