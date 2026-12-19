@@ -11,6 +11,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#eef0f2,#121416);--card:light-dark(#fff,#1b1e21);--ink:light-dark(#15181b,#eceef1);--mute:light-dark(#5d636b,#9ba2ab);--line:light-dark(#d7dade,#2e3237);--char:#1d2124;--gold:#c4952b;--goldsoft:light-dark(#f8f0dc,#33290f);--sal:#f4b183;--salsoft:light-dark(#fdf0e6,#3a2416);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#b45309,#f5a25d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
 .top{background:var(--card);border-bottom:1px solid var(--line)}
 .top .in{max-width:1240px;margin:0 auto;padding:18px 16px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
@@ -23,7 +24,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-
 .tag{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--goldsoft);color:light-dark(#7a5a12,#e9c877);font-weight:500}
 .navw{background:var(--char);position:sticky;top:0;z-index:5}
 nav{max-width:1240px;margin:0 auto;padding:0 8px;display:flex;gap:2px;overflow-x:auto}
-nav button{background:none;border:0;color:#b8bec6;font:inherit;font-size:15px;padding:12px 14px;min-height:48px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
+nav button{flex:none;background:none;border:0;color:#b8bec6;font:inherit;font-size:15px;padding:12px 14px;min-height:48px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 nav button:hover{color:#fff}
 nav button.on{color:#fff;border-color:var(--gold);font-weight:600}
 main{max-width:1240px;margin:0 auto;padding:24px 16px 70px}
@@ -86,6 +87,11 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-a
 .empty{padding:36px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:14px;margin-top:18px;background:var(--card)}
 .empty b{color:var(--ink)}
 .lock{margin-bottom:18px;border-left:4px solid var(--gold)}
+.lbl{display:block;font-size:13px;color:var(--mute);margin:0 0 4px;font-weight:500}
+.chks{display:flex;gap:10px}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:16px;color:var(--ink);margin:0;background:light-dark(#fbfbfc,#16181b)}
+.chk input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--gold)}
+.chk:has(input:checked){background:var(--salsoft);border-color:var(--sal);font-weight:600}
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.logo img{height:46px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
@@ -126,8 +132,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 <div><label for="num">Informe N°</label><input id="num" inputmode="numeric"></div>
 </div>
 <div class="row" style="margin-top:10px">
-<div><label for="t1">Turno casilla 1</label><input id="t1" value="1:3"></div>
-<div><label for="t2">Turno casilla 2</label><input id="t2" value="2:4"></div>
+<div class="nf"><span class="lbl">Turno (marca la casilla)</span><div class="chks"><label class="chk"><input type="checkbox" id="t1" checked><span>1:3</span></label><label class="chk"><input type="checkbox" id="t2"><span>2:4</span></label></div></div>
 <div><label for="cod">Código Aspen</label><input id="cod" value="F-SON-SPC-057"></div>
 </div>
 <p class="hint">El informe de la fecha D junta el turno día D con el turno noche D (que se envía la mañana siguiente). El N° se calcula solo a partir del último informe conocido; puedes corregirlo.</p>
@@ -482,8 +487,8 @@ function crearPDF(){
     .forEach((t,i) => doc.text(t, M+W*0.555, y+10+i*9.5, {align:'center'}));
   const yt = y+50;
   doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.text('Turno:', M+2, yt+7);
-  cell(.30,.36,yt,10,$('t1').value,{fill:SAL,align:'center',fs:6.5});
-  cell(.42,.48,yt,10,$('t2').value,{align:'center',fs:6.5});
+  cell(.30,.36,yt,10,'1:3',$('t1').checked?{fill:SAL,align:'center',fs:6.5,bold:true}:{align:'center',fs:6.5});
+  cell(.42,.48,yt,10,'2:4',$('t2').checked?{fill:SAL,align:'center',fs:6.5,bold:true}:{align:'center',fs:6.5});
   cell(.70,1,yt,11,'',{fill:SAL,border:false});
   doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.text('INFORME N°', X(.705), yt+7.5);
   doc.setFontSize(8); doc.text(pdfTxt($('num').value), X(.93), yt+8, {align:'center'});
@@ -559,22 +564,23 @@ $('pdf').onclick = async () => {
 /* ---------- persistencia ---------- */
 const LS = 'hidro5478.rd.v1';
 function guardarBorrador(){
-  try { localStorage.setItem(LS, JSON.stringify({ wa: $('wa').value, fecha: $('fecha').value, num: $('num').value, autoNum: st.autoNum, t1:$('t1').value, t2:$('t2').value, sonds: st.sonds })); } catch(e){}
+  try { localStorage.setItem(LS, JSON.stringify({ wa: $('wa').value, fecha: $('fecha').value, num: $('num').value, autoNum: st.autoNum, t1:$('t1').checked, t2:$('t2').checked, sonds: st.sonds })); } catch(e){}
 }
 function cargarBorrador(d){
   if (!d) return;
   $('wa').value = d.wa||''; $('fecha').value = d.fecha||''; $('num').value = d.num||''; st.autoNum = d.autoNum!==false;
-  if (d.t1) $('t1').value = d.t1; if (d.t2) $('t2').value = d.t2;
+  if (typeof d.t1==='boolean') $('t1').checked = d.t1; if (typeof d.t2==='boolean') $('t2').checked = d.t2;
   st.sonds = d.sonds||[];
   if ($('wa').value.trim()) { st.reports = splitReports($('wa').value); pintarChips(); }
   render();
 }
 let borrador = null; try { borrador = JSON.parse(localStorage.getItem(LS)); } catch(e){}
 try { catLocal = JSON.parse(localStorage.getItem(LS+'.cat')) || {}; } catch(e){}
-['wa','t1','t2','cod'].forEach(id => $(id).addEventListener('input', guardarBorrador));
+['wa','cod'].forEach(id => $(id).addEventListener('input', guardarBorrador));
+['t1','t2'].forEach(id => $(id).addEventListener('change', guardarBorrador));
 
 const hot = window.claude?.hot;
-const snap = () => ({ wa: $('wa').value, fecha: $('fecha').value, num: $('num').value, autoNum: st.autoNum, t1:$('t1').value, t2:$('t2').value, sonds: st.sonds });
+const snap = () => ({ wa: $('wa').value, fecha: $('fecha').value, num: $('num').value, autoNum: st.autoNum, t1:$('t1').checked, t2:$('t2').checked, sonds: st.sonds });
 const start = d => { cargarBorrador(d && d.sonds ? d : borrador); if (!$('fecha').value) $('fecha').value = isoLocal(new Date()); if (!$('num').value) $('num').value = numPara($('fecha').value); actualizarNombre(); };
 hot?.snapshot?.(snap);
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
@@ -613,12 +619,12 @@ function pintarHist(){
 }
 $('thist').addEventListener('click', e => { const b = e.target.closest('button[data-h]'); if (!b) return;
   const h = hist.find(x => x.fecha===b.dataset.h); if (!h) return;
-  $('fecha').value = h.fecha; $('num').value = h.num; st.autoNum = false; if (h.t1) $('t1').value=h.t1; if (h.t2) $('t2').value=h.t2;
+  $('fecha').value = h.fecha; $('num').value = h.num; st.autoNum = false; if (typeof h.t1==='boolean') $('t1').checked=h.t1; if (typeof h.t2==='boolean') $('t2').checked=h.t2;
   st.sonds = JSON.parse(JSON.stringify(h.sonds||[])); render(); guardarBorrador(); ver('rd'); toast('Informe '+h.num+' abierto'); });
 $('guardar').onclick = async () => {
   if (!db) return toast('El historial compartido no está disponible en esta vista');
   const F = $('fecha').value; if (!F) return toast('Falta la fecha');
-  try { await db.doc('reportes/'+F).set({ fecha:F, num:$('num').value, t1:$('t1').value, t2:$('t2').value, sonds: st.sonds.map(({faltan,...s})=>s), guardado: new Date().toISOString() }); toast('Informe guardado en el historial'); }
+  try { await db.doc('reportes/'+F).set({ fecha:F, num:$('num').value, t1:$('t1').checked, t2:$('t2').checked, sonds: st.sonds.map(({faltan,...s})=>s), guardado: new Date().toISOString() }); toast('Informe guardado en el historial'); }
   catch(e) { toast('No se pudo guardar (¿permiso de edición?)'); }
 };
 
