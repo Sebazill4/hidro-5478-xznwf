@@ -110,6 +110,8 @@ td.ok,p.ok{color:light-dark(#2f7d3a,#7cc489);font-weight:500}td.av{color:var(--w
 footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(max-width:600px){.logo img{height:46px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.tz{fill:transparent;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.tsel{stroke:var(--gold)!important;stroke-width:3}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -250,6 +252,7 @@ footer{max-width:1240px;margin:0 auto;padding:0 16px 30px;color:var(--mute);font
 
 <div class="card" style="margin-top:18px">
 <h3>Esquema de la sarta</h3>
+<p class="hint">Toca una barra, o pasa el mouse por encima, para ver dónde empieza y dónde termina.</p>
 <div id="tr-svg" style="margin-top:8px"></div>
 </div>
 </div>
@@ -922,7 +925,7 @@ function trResultados(){
     row.querySelector('.pc').textContent = pc != null ? f3(pc) : '';
     row.querySelector('.dc').textContent = pc != null && p != null ? (pc - p >= 0 ? '+' : '') + f3(pc - p) : '';
   });
-  $('tr-svg').innerHTML = trSVG(marcas, cum, c);
+  $('tr-svg').innerHTML = trSVG(marcas, cum, c); trFija = null;
   $('tr-nombre').textContent = 'Archivo: ' + trNombre();
 }
 
@@ -932,14 +935,16 @@ function trSVG(marcas, cum, c){
   const arriba = Math.max(c.sobre, c.muerto + c.contra, 0.5), rango = c.fondo + arriba;
   const y = p => top + (arriba + p) * (bot - top) / rango;   // p = profundidad (negativa sobre terreno)
   const x0 = 150, bw = 22;
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto" role="img" aria-label="Esquema de barras tremie y sensores">`;
+  let zonas = '';
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="max-width:${W}px;display:block;margin:auto" role="group" aria-label="Esquema de barras tremie y sensores">`;
   s += `<line x1="20" x2="${W-10}" y1="${y(0)}" y2="${y(0)}" style="stroke:var(--mute)" stroke-dasharray="4 3"/><text x="20" y="${y(0)-4}" style="fill:var(--mute)" font-size="11">Terreno</text>`;
   if (c.muerto) s += `<line x1="${x0-30}" x2="${x0+bw+30}" y1="${y(-c.muerto)}" y2="${y(-c.muerto)}" style="stroke:var(--gold)" stroke-width="2"/><text x="${x0+bw+34}" y="${y(-c.muerto)+4}" style="fill:var(--ink)" font-size="11">Muerto</text>`;
   const salto = Math.max(1, Math.ceil(12 / ((bot - top) * 4 / rango)));
   tr.bars.forEach((b, i) => {
     const L = num(b.L); if (L == null) return;
     const y1 = y(c.fondo - cum[i]), y2 = y(c.fondo - cum[i] + L);
-    s += `<rect x="${x0}" y="${y1}" width="${bw}" height="${Math.max(y2-y1,1)}" style="fill:${b.t==='R' ? 'var(--sal)' : 'var(--line)'};stroke:var(--card)" stroke-width="1"/>`;
+    zonas += `<rect class="tz" data-b="${i}" x="20" y="${y1}" width="${x0+bw+10-20}" height="${Math.max(y2-y1,1)}" tabindex="0" role="button" aria-label="${esc(trBarraTxt(i, cum, c).join('. '))}"/>`;
+    s += `<rect data-r="${i}" x="${x0}" y="${y1}" width="${bw}" height="${Math.max(y2-y1,1)}" style="fill:${b.t==='R' ? 'var(--sal)' : 'var(--line)'};stroke:var(--card)" stroke-width="1"/>`;
     if (i % salto === 0 || i === tr.bars.length - 1) s += `<text x="${x0-6}" y="${(y1+y2)/2+4}" text-anchor="end" style="fill:var(--mute)" font-size="10">${i+1}</text>`;
   });
   s += `<text x="${x0-6}" y="${bot+16}" text-anchor="end" style="fill:var(--mute)" font-size="11">Fondo ${f3(c.fondo)} m</text>`;
@@ -951,7 +956,38 @@ function trSVG(marcas, cum, c){
       + `<text x="${x0+bw+14}" y="${ty}" style="fill:var(--ink)" font-size="11"><tspan font-weight="600">${esc(r.s.l)}</tspan> ${f3(r.p)} m · barra ${r.i+1} a ${f3(r.marca)}</text>`;
   });
   s += `<rect x="20" y="${H-14}" width="10" height="10" style="fill:var(--sal)"/><text x="34" y="${H-5}" style="fill:var(--mute)" font-size="10">Ranurada</text><rect x="100" y="${H-14}" width="10" height="10" style="fill:var(--line)"/><text x="114" y="${H-5}" style="fill:var(--mute)" font-size="10">Ciega</text>`;
-  return s + '</svg>';
+  return s + zonas + '<g id="tr-tip" pointer-events="none"></g></svg>';
+}
+
+/* inicio (arriba) y término (abajo) de cada barra, en profundidad desde el terreno */
+function trBarraTxt(i, cum, c){
+  const b = tr.bars[i], L = num(b.L), ini = c.fondo - cum[i];
+  const p = v => Math.abs(v) < 0.0005 ? '0,000 m' : (v < 0 ? '+' : '') + f3(Math.abs(v)) + ' m';
+  const o = [`Barra ${i+1} · ${b.t === 'R' ? 'ranurada' : 'ciega'}`, `Empieza ${p(ini)}`, `Termina ${p(ini + L)}`, `Largo ${f3(L)} m`];
+  if (c.m === i && c.corte >= 0.0005) o.push(`Con corte: ${p(-(c.muerto + c.contra))}`);
+  if (c.m != null && i > c.m) o.push('No se usa');
+  if (o.some(x => x.includes('+'))) o.push('(+ sobre terreno)');
+  return o;
+}
+let trFija = null;      // barra marcada con toque o clic
+function trVerBarra(i){
+  const g = $('tr-tip'); if (!g) return;
+  $('tr-svg').querySelectorAll('.tsel').forEach(r => r.classList.remove('tsel'));
+  g.innerHTML = '';
+  const r = i == null ? null : $('tr-svg').querySelector(`[data-r="${i}"]`); if (!r) return;
+  r.classList.add('tsel');
+  const { cum, c } = trCalc(), t = trBarraTxt(i, cum, c), h = t.length * 15 + 10;
+  const y = Math.min(Math.max(+r.getAttribute('y') + r.getAttribute('height') / 2 - h / 2, 2), 590 - h - 2);
+  g.innerHTML = `<rect x="2" y="${y}" width="128" height="${h}" rx="6" style="fill:var(--card);stroke:var(--gold)" stroke-width="1.5"/>`
+    + t.map((x, k) => `<text x="10" y="${y + 17 + k * 15}" style="fill:var(--ink)" font-size="11.5"${k ? '' : ' font-weight="700"'}>${esc(x)}</text>`).join('');
+}
+{
+  const z = $('tr-svg'), de = e => { const b = e.target.closest?.('[data-b]'); return b ? +b.dataset.b : null; };
+  z.addEventListener('pointerover', e => { if (e.pointerType === 'mouse') trVerBarra(de(e) ?? trFija); });
+  z.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') trVerBarra(trFija); });
+  document.addEventListener('click', e => { const i = z.contains(e.target) ? de(e) : null; if (i == null && trFija == null) return; trFija = i === trFija ? null : i; trVerBarra(trFija); });
+  z.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) trVerBarra(de(e)); });
+  z.addEventListener('focusout', () => trVerBarra(trFija));
 }
 
 function trNombre(){
